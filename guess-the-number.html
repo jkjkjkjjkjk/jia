@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>猜数字游戏</title>
+    <style>
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #f0f0f0;
+            font-family: Arial, sans-serif;
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+        }
+        
+        .game-container {
+            text-align: center;
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            max-width: 400px;
+            width: 100%;
+        }
+        
+        .guess-input {
+            width: 100%;
+            padding: 10px;
+            font-size: 16px;
+            margin: 20px 0;
+            border: 2px solid #333;
+            border-radius: 5px;
+            text-align: center;
+        }
+        
+        .guess-button {
+            padding: 10px 20px;
+            font-size: 16px;
+            background-color: #333;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+        
+        .guess-button:hover {
+            background-color: #555;
+        }
+        
+        .message {
+            margin: 20px 0;
+            padding: 10px;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+        
+        .message.success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .message.error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .message.info {
+            background-color: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        
+        .stats {
+            margin: 20px 0;
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .reset-button {
+            margin-top: 20px;
+            padding: 10px 20px;
+            font-size: 16px;
+            background-color: #6c757d;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+        
+        .reset-button:hover {
+            background-color: #5a6268;
+        }
+    </style>
+</head>
+<body>
+    <h1>猜数字游戏</h1>
+    <div class="game-container">
+        <p>我已经想好了一个1到100之间的数字，试试看你能不能猜中！</p>
+        <input type="number" class="guess-input" id="guess-input" min="1" max="100" placeholder="输入你的猜测...">
+        <button class="guess-button" onclick="checkGuess()">猜一猜</button>
+        <div class="message" id="message"></div>
+        <div class="stats">
+            <div>猜测次数: <span id="guess-count">0</span></div>
+            <div>上次猜测: <span id="last-guess">无</span></div>
+        </div>
+        <button class="reset-button" onclick="resetGame()">重新开始</button>
+    </div>
+
+    <script>
+        let secretNumber = generateSecretNumber();
+        let guessCount = 0;
+        
+        function generateSecretNumber() {
+            return Math.floor(Math.random() * 100) + 1;
+        }
+        
+        function checkGuess() {
+            const guessInput = document.getElementById('guess-input');
+            const guess = parseInt(guessInput.value);
+            const messageElement = document.getElementById('message');
+            const guessCountElement = document.getElementById('guess-count');
+            const lastGuessElement = document.getElementById('last-guess');
+            
+            if (isNaN(guess) || guess < 1 || guess > 100) {
+                messageElement.textContent = "请输入1到100之间的数字！";
+                messageElement.className = "message error";
+                return;
+            }
+            
+            guessCount++;
+            guessCountElement.textContent = guessCount;
+            lastGuessElement.textContent = guess;
+            
+            if (guess === secretNumber) {
+                messageElement.textContent = `恭喜你！你猜对了！答案就是 ${secretNumber}。你用了 ${guessCount} 次猜测。`;
+                messageElement.className = "message success";
+                guessInput.disabled = true;
+            } else if (guess < secretNumber) {
+                messageElement.textContent = "太小了！再试一次。";
+                messageElement.className = "message info";
+            } else {
+                messageElement.textContent = "太大了！再试一次。";
+                messageElement.className = "message info";
+            }
+            
+            guessInput.value = "";
+            guessInput.focus();
+        }
+        
+        function resetGame() {
+            secretNumber = generateSecretNumber();
+            guessCount = 0;
+            document.getElementById('guess-input').value = "";
+            document.getElementById('guess-input').disabled = false;
+            document.getElementById('message').textContent = "";
+            document.getElementById('message').className = "message";
+            document.getElementById('guess-count').textContent = "0";
+            document.getElementById('last-guess').textContent = "无";
+            document.getElementById('guess-input').focus();
+        }
+        
+        // 按回车键也可以提交猜测
+        document.getElementById('guess-input').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                checkGuess();
+            }
+        });
+        
+        // 初始聚焦输入框
+        document.getElementById('guess-input').focus();
+    </script>
+</body>
+</html>
